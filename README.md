@@ -27,7 +27,7 @@ Open `results/receipt/Receipt/summary.csv` for fold scores and their average. Th
 
 ## Main Experiment
 
-The paper evaluates eight logs. For each dataset ID below, the trainer expects `dataset/<ID>.csv`, except for `Helpdesk`, which reads `Helpdesk_normalized.csv`. Each preset uses `case`, `concept:name` and `time:timestamp` as required fields. Additional event attributes are listed in `caesg/config.py`.
+The paper evaluates eight logs. For each dataset ID below, the trainer expects `dataset/<ID>.csv`. Each preset uses `case`, `concept:name` and `time:timestamp` as required fields. Additional event attributes are listed in `caesg/config.py`.
 
 | Event logs | Dataset IDs |
 | --- | --- |
@@ -35,25 +35,6 @@ The paper evaluates eight logs. For each dataset ID below, the trainer expects `
 | [BPI Challenge 2013, closed problems](https://data.4tu.nl/articles/_/12714476/1) | `BPI_Challenge_2013_C` |
 | [Helpdesk](https://data.4tu.nl/articles/_/12675977/1) | `Helpdesk` |
 | [Receipt](https://data.4tu.nl/articles/_/12709127/1) | `Receipt` |
-
-The paper repeats case-level three-fold cross-validation five times. Each fold reserves 15% of its non-test cases for validation. Prefixes start at two observed events and target the next recorded activity. Training uses one graph layer, 64-dimensional embeddings and hidden states, dropout 0.2, and AdamW with learning rate 0.001 and batch size 64. Early stopping selects the lowest validation loss with patience 10 and a maximum of 100 epochs.
-
-The example below uses the release defaults (20 time bins and a look-back window of 32 events) for all eight logs. Seeds 42–46 are example seeds for case splitting and model initialization. For each log, average the five `Average` rows in its `summary.csv` files to obtain accuracy and macro-F1 across repetitions.
-
-```sh
-(
-  set -e
-  for seed in 42 43 44 45 46
-  do
-    for log in BPIC_2020_D BPIC_2020_I BPIC_2020_Pe BPIC_2020_Pr BPIC_2020_R BPI_Challenge_2013_C Helpdesk Receipt
-    do
-      python -m caesg.train --dataset "$log" --data-dir dataset \
-        --folds 3 \
-        --seed "$seed" --split-seed "$seed" --output-dir "results/run-$seed"
-    done
-  done
-)
-```
 
 ## Framework
 
